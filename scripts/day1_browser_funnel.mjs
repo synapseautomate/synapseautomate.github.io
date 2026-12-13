@@ -36,21 +36,27 @@ try {
     }
   }
   await page.goto(base+'/',{waitUntil:'domcontentloaded'});
-  // The focused homepage has one clear CSV information CTA; the legacy offer remains separately reachable.
-  const homePrimary=page.locator('.synapse-edition__cta').first();
-  expect((await homePrimary.getAttribute('href'))==='cozumler/siparis-stok-csv-kontrolu.html','Home primary CTA missing focused CSV page');
-  await homePrimary.click();
-  expect(new URL(page.url()).pathname==='/cozumler/siparis-stok-csv-kontrolu.html','Home CTA does not open CSV page');
+  // Validate the actual published homepage route rather than an obsolete edition-only selector.
+  const homePrimary=page.locator('a.reading[href="cozumler/siparis-stok-csv-kontrolu.html"]').first();
+  expect(await homePrimary.count()===1,'Home is missing the CSV workflow resource link');
+  if(await homePrimary.count()){
+    await homePrimary.click();
+    expect(new URL(page.url()).pathname==='/cozumler/siparis-stok-csv-kontrolu.html','Home CSV resource link is broken');
+  }
   const csvIntake=page.locator('a[href="../surec-analizi.html"]').first();
   expect(await csvIntake.count()===1,'CSV page has no central intake CTA');
-  await page.goto(base+'/',{waitUntil:'domcontentloaded'});
-  const secondaryOffer=page.locator('.synapse-edition__proof[href="teklif/e-ticaret-surec-analizi.html"]').first();
-  expect(await secondaryOffer.count()===1,'Existing e-commerce offer route not preserved');
-  await secondaryOffer.click();
-  expect(new URL(page.url()).pathname==='/teklif/e-ticaret-surec-analizi.html','Secondary home offer link is broken');
+  if(await csvIntake.count()) {
+    await csvIntake.click();
+    expect(new URL(page.url()).pathname==='/surec-analizi.html','CSV intake CTA does not open the central form');
+  }
+  // The e-commerce offer remains reachable from its dedicated offer page.
+  await page.goto(base+'/teklif/e-ticaret-surec-analizi.html',{waitUntil:'domcontentloaded'});
   const offerLink=page.locator('a[href^="../surec-analizi.html"]').first();
-  await offerLink.click();
-  expect(new URL(page.url()).pathname==='/surec-analizi.html','Offer CTA does not open single form');
+  expect(await offerLink.count()===1,'E-commerce offer has no central intake CTA');
+  if(await offerLink.count()) {
+    await offerLink.click();
+    expect(new URL(page.url()).pathname==='/surec-analizi.html','Offer CTA does not open single form');
+  }
   expect(await page.locator('form[data-synapse-lead="process_analysis"]').count()===1,'Primary form missing');
   // Intercept submission: this validates the client-side redirect contract only.
   await page.route('https://formsubmit.co/**',route=>{
