@@ -177,6 +177,37 @@ jobs:
           name: synapse-pages-public
           path: _site
 
+      - name: Clear stale Pages deployment lock
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STALE_PAGES_DEPLOYMENT: 60a779d3f375c12a011ae32ce1211931340c0e86
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/deployments/${STALE_PAGES_DEPLOYMENT}"
+          headers=(-H "Accept: application/vnd.github+json" -H "Authorization: Bearer ${GH_TOKEN}" -H "X-GitHub-Api-Version: 2026-03-10")
+          http_code="$(curl --silent --show-error -o /tmp/pages-deployment-status.json -w '%{http_code}' "${headers[@]}" "$api")"
+          if [ "$http_code" = "404" ]; then
+            echo "No stale Pages deployment exists; continuing."
+          elif [ "$http_code" = "200" ]; then
+            status="$(python3 -c 'import json,sys; print(json.load(sys.stdin).get("status", ""))' < /tmp/pages-deployment-status.json)"
+            if [ "$status" = "in_progress" ] || [ "$status" = "queued" ]; then
+              cancel_code="$(curl --silent --show-error -o /tmp/pages-deployment-cancel.json -w '%{http_code}' -X POST "${headers[@]}" "$api/cancel")"
+              if [ "$cancel_code" != "204" ]; then
+                cat /tmp/pages-deployment-cancel.json
+                echo "Could not clear stale Pages deployment (HTTP $cancel_code)."
+                exit 1
+              fi
+              echo "Cancelled stale Pages deployment ${STALE_PAGES_DEPLOYMENT}."
+            else
+              echo "Stale deployment status is '$status'; no cancellation required."
+            fi
+          else
+            cat /tmp/pages-deployment-status.json
+            echo "Could not inspect Pages deployment status (HTTP $http_code)."
+            exit 1
+          fi
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
