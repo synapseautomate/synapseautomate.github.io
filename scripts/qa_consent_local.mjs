@@ -8,7 +8,7 @@ try{
   const requests=[];
   page.on("request",request=>{if(/googletagmanager\.com|google-analytics\.com/.test(request.url()))requests.push(request.url())});
   await page.route(/googletagmanager\.com|google-analytics\.com/,route=>route.abort());
-  await page.goto("http://127.0.0.1:8765/",{waitUntil:"networkidle"});
+  await page.goto("http://127.0.0.1:8765/araclar/klinik-kayip-hasta-hesaplayici.html",{waitUntil:"networkidle"});
   const initial=await page.evaluate(()=>({consent:localStorage.getItem("synapse_analytics_consent_v1"),attribution:localStorage.getItem("synapse_attribution_v1"),collector:!!document.querySelector('script[data-synapse-ga4="v1"]')}));
   if(requests.length||initial.attribution||initial.collector)errors.push("No-consent external request / attribution / collector detected");
   else checks.push("before-consent no requests / attribution: PASS");
@@ -29,7 +29,7 @@ try{
   else checks.push("revocation and reload stops analytics: PASS");
   // Negative tests: legacy pre-consent attribution is erased and raw PII-like UTMs are suppressed.
   await page.evaluate(()=>localStorage.setItem("synapse_attribution_v1",JSON.stringify({first:{ts:new Date().toISOString(),source:"legacy"}})));
-  await page.goto("http://127.0.0.1:8765/?utm_source=person%40example.com&utm_medium=Organic_Social",{waitUntil:"networkidle"});
+  await page.goto("http://127.0.0.1:8765/araclar/klinik-kayip-hasta-hesaplayici.html?utm_source=person%40example.com&utm_medium=Organic_Social",{waitUntil:"networkidle"});
   const unsafe=await page.evaluate(()=>({
     attribution:localStorage.getItem("synapse_attribution_v1"),
     source:window.SynapseMeasurement.attribution().last.source,
