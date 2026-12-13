@@ -14,7 +14,9 @@ const paths = [
   "/urunler.html",
   "/kanit/ev-hizmetleri-talep-yonlendirme-ornek-akis.html",
   "/kampanyalar/gorunmeyen-bekleme.html",
-  "/teklif/ev-hizmetleri-surec-analizi.html"
+  "/teklif/ev-hizmetleri-surec-analizi.html",
+  "/araclar/klinik-kayip-hasta-hesaplayici.html",
+  "/404.html"
 ];
 const sizes = [{width: 360,height: 740}, {width: 390,height: 844}];
 const focusPath = "/cozumler/satis-talep-teklif-takibi.html";
@@ -40,6 +42,27 @@ try {
         });
         if(x.scrollWidth>x.clientWidth+3) issues.push(path+" "+viewport.width+"px: horizontal overflow "+(x.scrollWidth-x.clientWidth)+"px");
         if(x.brokenLocalImages.length) issues.push(path+" "+viewport.width+"px: image failures "+JSON.stringify(x.brokenLocalImages));
+        if(path === "/araclar/klinik-kayip-hasta-hesaplayici.html") {
+          const initial = await page.locator("#monthlyLoss").textContent();
+          const year = await page.locator("#yearlyLoss").textContent();
+          const fields = await page.evaluate(() => ({
+            daily: document.querySelector("#dailyMsgs")?.value,
+            delay: document.querySelector("#responseDelay")?.value,
+            ticket: document.querySelector("#patientVal")?.value,
+            close: document.querySelector("#closeRate")?.value
+          }));
+          if(!initial?.includes("1.134.000 TL") || !year?.includes("13.608.000 TL"))
+            issues.push(path+": default calculation mismatch "+JSON.stringify({initial,year}));
+          if(fields.daily!=="25" || fields.delay!=="0.42" || fields.ticket!=="18000" || fields.close!=="20")
+            issues.push(path+": calculator default controls mismatch "+JSON.stringify(fields));
+          const logo=await page.locator(".brand img").evaluate(img=>({alt:img.alt,loaded:img.complete&&img.naturalWidth>0}));
+          if(logo.alt!=="Synapse Automate" || !logo.loaded) issues.push(path+": official header logo did not load "+JSON.stringify(logo));
+        }
+        if(path === "/404.html") {
+          const logo=await page.locator("img.brand-logo").evaluate(img=>({alt:img.alt,loaded:img.complete&&img.naturalWidth>0}));
+          if(logo.alt!=="Synapse Automate" || !logo.loaded) issues.push(path+": official 404 logo did not load "+JSON.stringify(logo));
+          if(await page.locator(".mark").count()) issues.push(path+": obsolete placeholder mark still present");
+        }
         if(path === focusPath) {
           const audit=await page.evaluate(()=>{
             const keyNodes=[...document.querySelectorAll("h1,h2,.lead,.graphic,.stage,.card,.btn,.shell")];
