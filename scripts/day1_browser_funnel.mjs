@@ -29,7 +29,7 @@ try {
   for(const path of ['/sektorler/e-ticaret.html','/rehberler/e-ticaret-ai-otomasyon-satin-alma-rehberi.html','/urunler.html']) {
     await page.goto(base+path,{waitUntil:'domcontentloaded'});
     const anchor=page.locator('a[href*="teklif/e-ticaret-surec-analizi.html"]').first();
-    expect(await anchor.count()===1,path+': offer link missing');
+    expect(await anchor.count()>0,path+': offer link missing');
     if(await anchor.count()){
       await anchor.click();
       expect(new URL(page.url()).pathname==='/teklif/e-ticaret-surec-analizi.html',path+': offer link broken');
@@ -44,7 +44,7 @@ try {
     expect(new URL(page.url()).pathname==='/cozumler/siparis-stok-csv-kontrolu.html','Home CSV resource link is broken');
   }
   const csvIntake=page.locator('a[href="../surec-analizi.html"]').first();
-  expect(await csvIntake.count()===1,'CSV page has no central intake CTA');
+  expect(await csvIntake.count()>0,'CSV page has no central intake CTA');
   if(await csvIntake.count()) {
     await csvIntake.click();
     expect(new URL(page.url()).pathname==='/surec-analizi.html','CSV intake CTA does not open the central form');
@@ -52,7 +52,7 @@ try {
   // The e-commerce offer remains reachable from its dedicated offer page.
   await page.goto(base+'/teklif/e-ticaret-surec-analizi.html',{waitUntil:'domcontentloaded'});
   const offerLink=page.locator('a[href^="../surec-analizi.html"]').first();
-  expect(await offerLink.count()===1,'E-commerce offer has no central intake CTA');
+  expect(await offerLink.count()>0,'E-commerce offer has no central intake CTA');
   if(await offerLink.count()) {
     await offerLink.click();
     expect(new URL(page.url()).pathname==='/surec-analizi.html','Offer CTA does not open single form');
