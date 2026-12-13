@@ -218,7 +218,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for route in / /cozumler/siparis-stok-csv-kontrolu.html /teklif/e-ticaret-surec-analizi.html /surec-analizi.html /iletisim.html /kanit/stok-farki-baglam-kontrolu.html /kaynaklar.html /hizmetler.html /cozumler/satis-talep-teklif-takibi.html /cozumler/roofing-ev-hizmetleri.html /kampanyalar/gorunmeyen-bekleme.html /sitemap.xml; do
+          for route in / /araclar/klinik-kayip-hasta-hesaplayici.html /404.html /cozumler/siparis-stok-csv-kontrolu.html /teklif/e-ticaret-surec-analizi.html /surec-analizi.html /iletisim.html /kanit/stok-farki-baglam-kontrolu.html /kaynaklar.html /hizmetler.html /cozumler/satis-talep-teklif-takibi.html /cozumler/roofing-ev-hizmetleri.html /kampanyalar/gorunmeyen-bekleme.html /sitemap.xml; do
             ok=0
             for attempt in $(seq 1 12); do
               if curl --fail --silent --show-error --max-time 15 "https://synapseautomate.github.io$route" > /tmp/synapse-live-page.html; then
@@ -231,4 +231,13 @@ jobs:
             test -s /tmp/synapse-live-page.html
             echo "Live route PASS: $route"
           done
+          curl --fail --silent --show-error --max-time 15 "https://synapseautomate.github.io/araclar/klinik-kayip-hasta-hesaplayici.html" > /tmp/synapse-live-clinic-calculator.html
+          grep -q 'Klinik Kayıp Hasta ve Yanıt Süresi Hesaplayıcısı' /tmp/synapse-live-clinic-calculator.html
+          grep -q 'id="monthlyLoss"' /tmp/synapse-live-clinic-calculator.html
+          grep -q 'id="waShareBtn"' /tmp/synapse-live-clinic-calculator.html
+          echo "Live clinic calculator content PASS"
+          curl --fail --silent --show-error --max-time 15 "https://synapseautomate.github.io/404.html" > /tmp/synapse-live-404.html
+          grep -q 'src="/assets/brand/synapse-logo-clean.png"' /tmp/synapse-live-404.html
+          ! grep -q 'class="mark"' /tmp/synapse-live-404.html
+          echo "Live 404 official logo PASS"
           echo "Post-publish HTTP smoke PASS"
