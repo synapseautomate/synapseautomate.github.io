@@ -87,6 +87,9 @@ jobs:
           test -f _site/araclar/site-ai-uyumluluk-taramasi.html
           test -f _site/demolar/vela-saha-akisi.html
           test -f _site/kaynaklar.html
+          test -f _site/araclar/klinik-kayip-hasta-hesaplayici.html
+          grep -q 'https://synapseautomate.github.io/araclar/klinik-kayip-hasta-hesaplayici.html' _site/araclar/klinik-kayip-hasta-hesaplayici.html
+          grep -q 'src="/assets/brand/synapse-logo-clean.png"' _site/404.html
           test -f _site/guven-merkezi.html
           test -f _site/site-haritasi.html
           test -f _site/kanit/teknik-kanit-indeksi.html
