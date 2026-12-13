@@ -55,7 +55,7 @@ try {
             issues.push(path+": default calculation mismatch "+JSON.stringify({initial,year}));
           if(fields.daily!=="25" || fields.delay!=="0.42" || fields.ticket!=="18000" || fields.close!=="20")
             issues.push(path+": calculator default controls mismatch "+JSON.stringify(fields));
-          const logo=await page.locator(".brand img").evaluate(img=>({alt:img.alt,loaded:img.complete&&img.naturalWidth>0}));
+          const logo=await page.locator("header .brand img").evaluate(img=>({alt:img.alt,loaded:img.complete&&img.naturalWidth>0}));
           if(logo.alt!=="Synapse Automate" || !logo.loaded) issues.push(path+": official header logo did not load "+JSON.stringify(logo));
         }
         if(path === "/404.html") {
