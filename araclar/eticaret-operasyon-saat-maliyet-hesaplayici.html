@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#061521">
+  <title>E-Ticaret Manuel Operasyon Saat ve Maliyet Hesaplayıcısı | Synapse Automate</title>
+  <meta name="description" content="E-ticarette kargo, iade, stok ve müşteri mesajları için manuel operasyon süresini ve tahmini ekip maliyetini kendi varsayımlarınızla hesaplayın. Veriler tarayıcıda kalır.">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <link rel="canonical" href="https://synapseautomate.github.io/araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preload" href="../assets/styles-v33.css" as="style">
+  <link rel="stylesheet" href="../assets/styles-v33.css">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="Synapse Automate">
+  <meta property="og:title" content="E-Ticaret Manuel Operasyon Saat ve Maliyet Hesaplayıcısı">
+  <meta property="og:description" content="Kargo, iade, stok ve müşteri mesajlarının manuel operasyon süresini ve tahmini ekip maliyetini hesaplayın.">
+  <meta property="og:url" content="https://synapseautomate.github.io/araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html">
+  <meta property="og:image" content="https://synapseautomate.github.io/assets/og-synapse.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@graph":[
+      {"@type":"Organization","@id":"https://synapseautomate.github.io/#organization","name":"Synapse Automate","url":"https://synapseautomate.github.io/"},
+      {"@type":"WebPage","@id":"https://synapseautomate.github.io/araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html#webpage","url":"https://synapseautomate.github.io/araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html","name":"E-Ticaret Manuel Operasyon Saat ve Maliyet Hesaplayıcısı | Synapse Automate","isPartOf":{"@id":"https://synapseautomate.github.io/#website"},"publisher":{"@id":"https://synapseautomate.github.io/#organization"},"inLanguage":"tr-TR","description":"E-ticaret operasyonları için tarayıcı içinde çalışan manuel saat ve maliyet senaryo hesaplayıcısı."}
+    ]
+  }
+  </script>
+  <style>
+    .commerce-calc{--calc-panel:#0b2232;--calc-panel-2:#0a1c2a;--calc-line:#294e61;--calc-teal:#63e1d6;--calc-muted:#adc0ca}
+    .commerce-calc .breadcrumb{padding-top:24px;color:#9db2bd;font-size:.9rem}
+    .commerce-calc .breadcrumb a{color:#c8d9e0;text-decoration:none}
+    .commerce-calc .page-hero{padding:48px 0 28px}
+    .commerce-calc .page-hero h1{max-width:900px;font-size:clamp(2.35rem,5.6vw,4.4rem);line-height:.98;letter-spacing:-.05em;margin:.2em 0 .28em}
+    .commerce-calc .page-hero .lead{max-width:850px;color:#b7c9d2;font-size:clamp(1rem,1.6vw,1.18rem);line-height:1.65}
+    .commerce-calc .privacy-note{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid rgba(99,225,214,.38);border-radius:999px;color:#a5f0e8;background:rgba(23,105,104,.16);font-size:.78rem;font-weight:800}
+    .commerce-calc .calc-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:20px;align-items:start}
+    .commerce-calc .calc-panel,.commerce-calc .result-panel{min-width:0;border:1px solid var(--calc-line);border-radius:22px;background:linear-gradient(180deg,#102b3c,#091c2a);padding:clamp(19px,3vw,28px)}
+    .commerce-calc .panel-kicker{margin:0 0 10px;color:var(--calc-teal);font-size:.75rem;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+    .commerce-calc .panel-title{margin:0 0 8px;color:#f4f8fa;font-size:clamp(1.35rem,2vw,1.7rem);line-height:1.2}
+    .commerce-calc .panel-intro{margin:0 0 24px;color:var(--calc-muted);font-size:.91rem;line-height:1.6}
+    .commerce-calc .field{margin:0 0 22px}
+    .commerce-calc .field-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:9px}
+    .commerce-calc .field label{display:block;color:#f0f7fa;font-size:.94rem;font-weight:800}
+    .commerce-calc .value-pill{flex:none;padding:5px 10px;border:1px solid #315d70;border-radius:999px;background:#0a2030;color:#8fe8e1;font-size:.82rem;font-weight:850;font-variant-numeric:tabular-nums}
+    .commerce-calc input[type=range]{display:block;width:100%;min-height:28px;accent-color:#63e1d6;cursor:pointer}
+    .commerce-calc input[type=number]{display:block;width:100%;min-height:48px;padding:11px 13px;border:1px solid #35566a;border-radius:12px;background:#071724;color:#f1f8fb;font:inherit;font-weight:750}
+    .commerce-calc input:focus-visible,.commerce-calc button:focus-visible,.commerce-calc a:focus-visible{outline:3px solid #63e1d6;outline-offset:3px}
+    .commerce-calc input[aria-invalid=true]{border-color:#ff8d8d}
+    .commerce-calc .field-hint{margin:7px 0 0;color:#9fb5c0;font-size:.8rem;line-height:1.5}
+    .commerce-calc .field-error{display:none;margin:7px 0 0;color:#ffaaaa;font-size:.82rem;line-height:1.45}
+    .commerce-calc .field-error.visible{display:block}
+    .commerce-calc .result-panel{position:sticky;top:100px;border-color:#7d555b;background:radial-gradient(circle at 100% 0,rgba(203,82,91,.15),transparent 34%),linear-gradient(180deg,#142b3a,#091b29)}
+    .commerce-calc .result-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    .commerce-calc .result-tag{padding:5px 10px;border-radius:7px;background:#9f414d;color:#fff;font-size:.68rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+    .commerce-calc .result-brand{color:#9fb4bf;font-size:.75rem;font-weight:800}
+    .commerce-calc .result-label{margin:0;color:#f2b7bb;font-size:.79rem;font-weight:850;letter-spacing:.07em;text-transform:uppercase}
+    .commerce-calc .result-main{margin:5px 0 18px;color:#fff;font-size:clamp(2.4rem,5vw,3.35rem);font-weight:950;line-height:1.04;letter-spacing:-.055em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .commerce-calc .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+    .commerce-calc .metric-box{min-width:0;padding:13px;border:1px solid rgba(128,164,176,.25);border-radius:14px;background:rgba(4,19,30,.56)}
+    .commerce-calc .metric-box span{display:block;margin-bottom:5px;color:#aebfc8;font-size:.76rem;line-height:1.4}
+    .commerce-calc .metric-box strong{display:block;color:#fff;font-size:clamp(1.05rem,2.2vw,1.3rem);font-weight:900;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .commerce-calc .metric-box.danger strong{color:#ff9298}
+    .commerce-calc .yearly-strip{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px;padding:13px;border:1px solid rgba(218,104,111,.42);border-radius:13px;background:rgba(150,52,63,.17)}
+    .commerce-calc .yearly-strip span{color:#f0c3c6;font-size:.8rem;font-weight:750}
+    .commerce-calc .yearly-strip strong{color:#fff;font-size:clamp(1.1rem,2.6vw,1.38rem);font-weight:950;text-align:right;font-variant-numeric:tabular-nums}
+    .commerce-calc .result-note{margin:0;padding-top:13px;border-top:1px dashed rgba(150,177,190,.25);color:#a9bec8;font-size:.77rem;line-height:1.55;text-align:center}
+    .commerce-calc .cta-stack{display:grid;gap:10px;margin-top:16px}
+    .commerce-calc .action-btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 16px;border:1px solid #31566b;border-radius:12px;background:transparent;color:#edf7fa;text-align:center;text-decoration:none;font:inherit;font-size:.88rem;font-weight:850;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+    .commerce-calc .action-btn.primary{border-color:#167f82;background:linear-gradient(135deg,#0f8d89,#177895);color:#fff}
+    .commerce-calc .action-btn.whatsapp{border-color:rgba(85,205,137,.44);background:rgba(34,150,91,.13);color:#a8f0c4}
+    .commerce-calc .action-btn:hover{background-color:rgba(255,255,255,.07)}
+    .commerce-calc .action-btn.primary:hover{background:linear-gradient(135deg,#117d7a,#166b86)}
+    .commerce-calc .action-btn:disabled{opacity:.48;cursor:not-allowed}
+    .commerce-calc .share-feedback{min-height:1.35em;margin:0;color:#ffb5b5;font-size:.78rem;text-align:center}
+    .commerce-calc .method-card{margin-top:20px;padding:21px;border:1px solid #244b60;border-radius:18px;background:rgba(8,27,40,.82)}
+    .commerce-calc .method-card h2{margin:0 0 8px;color:#e9f4f7;font-size:1.15rem}
+    .commerce-calc .method-card p{margin:0;color:#adc0ca;font-size:.88rem;line-height:1.65}
+    .commerce-calc .method-card p+p{margin-top:8px}
+    .commerce-calc .calc-disclaimer{margin:16px 0 0;color:#93aab5;font-size:.78rem;line-height:1.6}
+    @media(max-width:900px){.commerce-calc .calc-grid{grid-template-columns:1fr}.commerce-calc .result-panel{position:static}}
+    @media(max-width:620px){
+      .commerce-calc .container{width:min(1160px,calc(100% - 28px))}
+      .commerce-calc .breadcrumb{padding-top:18px;font-size:.8rem}
+      .commerce-calc .page-hero{padding:36px 0 22px}
+      .commerce-calc .page-hero h1{font-size:clamp(2.1rem,10vw,3.3rem)}
+      .commerce-calc .calc-panel,.commerce-calc .result-panel{padding:19px 16px;border-radius:18px}
+      .commerce-calc .result-main{font-size:clamp(2.15rem,10vw,3rem)}
+      .commerce-calc .yearly-strip{align-items:flex-start;flex-direction:column}
+      .commerce-calc .yearly-strip strong{text-align:left}
+    }
+    @media(prefers-reduced-motion:reduce){.commerce-calc *{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">İçeriğe geç</a>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="../index.html" aria-label="Synapse Automate ana sayfa"><img src="../assets/brand/synapse-logo-clean.png" alt="Synapse Automate"></a>
+      <button class="menu-button" type="button" aria-label="Menüyü aç" aria-expanded="false">☰</button>
+      <nav class="nav-links" aria-label="Ana menü">
+        <a href="../hizmetler.html">Hizmetler</a><a href="../urunler.html">Çözümler</a><a href="../sektorler.html">Sektörler</a><a href="../kaynaklar.html">Kaynaklar</a><a href="../hakkimizda.html">Hakkımızda</a>
+      </nav>
+      <a class="nav-cta" href="../surec-analizi.html">Süreç Analizi İste</a>
+    </div>
+  </header>
+
+  <main id="main" class="commerce-calc">
+    <div class="container breadcrumb"><a href="../index.html">Ana Sayfa</a> / <a href="../kaynaklar.html#araclar">Araçlar</a> / <span>E-Ticaret Operasyon Saat ve Maliyet Hesaplayıcısı</span></div>
+
+    <section class="page-hero">
+      <div class="container">
+        <div class="privacy-note"><span aria-hidden="true">🔒</span> Kayıt gerektirmez · Veriler tarayıcıda kalır</div>
+        <h1>E-Ticaret Manuel Operasyon Saat ve Maliyet Hesaplayıcısı</h1>
+        <p class="lead">Kargo kodu arama, “kargom nerede?” mesajları, iade kaydı ve pazaryeri stok güncellemesi gibi manuel işlerin yılda kaç saat ve ne kadar tahmini ekip maliyeti oluşturduğunu kendi değerlerinizle hesaplayın.</p>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="calc-grid">
+          <section class="calc-panel" aria-labelledby="calcTitle">
+            <div class="panel-kicker">Şeffaf senaryo girdileri</div>
+            <h2 class="panel-title" id="calcTitle">Operasyon hacminizi girin</h2>
+            <p class="panel-intro">Sipariş ve mesaj adetlerini günlük ortalama olarak, işlem süresini ise her sipariş veya mesaj için harcanan manuel dakika olarak girin.</p>
+
+            <div class="field">
+              <div class="field-head"><label for="dailyOrders">Günlük ortalama sipariş sayısı</label><output class="value-pill" id="dailyOrdersVal" for="dailyOrders">60 sipariş/gün</output></div>
+              <input type="range" id="dailyOrders" min="10" max="500" step="5" value="60" aria-describedby="dailyOrdersHelp">
+              <p class="field-hint" id="dailyOrdersHelp">Web sitesi ve pazaryerlerinden gelen toplam günlük sipariş.</p>
+            </div>
+
+            <div class="field">
+              <div class="field-head"><label for="dailyMsgs">Günlük kargo / iade / stok mesajı</label><output class="value-pill" id="dailyMsgsVal" for="dailyMsgs">45 mesaj/gün</output></div>
+              <input type="range" id="dailyMsgs" min="5" max="300" step="5" value="45" aria-describedby="dailyMsgsHelp">
+              <p class="field-hint" id="dailyMsgsHelp">WhatsApp, Instagram DM ve pazaryeri soru-cevap ekranlarının toplamı.</p>
+            </div>
+
+            <div class="field">
+              <div class="field-head"><label for="minsPerTask">İşlem / mesaj başına ortalama manuel süre</label><output class="value-pill" id="minsPerTaskVal" for="minsPerTask">2,0 dk</output></div>
+              <input type="range" id="minsPerTask" min="0.5" max="8" step="0.5" value="2" aria-describedby="minsPerTaskHelp">
+              <p class="field-hint" id="minsPerTaskHelp">Takip kodu arama, iade kaydı açma, stok düzeltme veya yanıt yazma süresi.</p>
+            </div>
+
+            <div class="field" style="margin-bottom:0">
+              <div class="field-head"><label for="hourlyCost">Ortalama ekip saatlik maliyeti (TL)</label></div>
+              <input type="number" id="hourlyCost" min="100" max="3000" step="25" value="350" inputmode="numeric" required aria-describedby="hourlyCostHelp hourlyCostError">
+              <p class="field-hint" id="hourlyCostHelp">Ücret, yan haklar ve işveren maliyetlerini dâhil ederek kendi tahmininizi girin. 100–3.000 TL aralığı, 25 TL adımlarla.</p>
+              <p class="field-error" id="hourlyCostError" role="alert">Saatlik maliyet 100–3.000 TL arasında ve 25 TL adımlarla girilmelidir.</p>
+            </div>
+          </section>
+
+          <section class="result-panel" aria-labelledby="resultTitle" aria-live="polite">
+            <div class="result-top"><span class="result-tag">Yıllık manuel operasyon özeti</span><span class="result-brand">@synapseautomate</span></div>
+            <p class="result-label" id="resultTitle">Yıllık tahmini manuel süre</p>
+            <div class="result-main" id="yearlyHours" aria-live="polite">1.050 SAAT</div>
+            <div class="metric-grid">
+              <div class="metric-box danger"><span>8 saatlik iş günü karşılığı</span><strong id="workDays">131 iş günü</strong></div>
+              <div class="metric-box danger"><span>Günlük manuel iş yükü</span><strong id="dailyHours">3,5 saat / gün</strong></div>
+            </div>
+            <div class="yearly-strip"><span>Yıllık tahmini ekip maliyeti</span><strong id="yearlyCost">367.500 TL</strong></div>
+            <p class="result-note">Sonuç, girilen hacim ve süre varsayımlarından türetilen bir simülasyondur. Gerçekleşmiş tasarruf veya gelir garantisi değildir.</p>
+            <div class="cta-stack">
+              <button class="action-btn whatsapp" type="button" id="waShareBtn" data-share-url="">WhatsApp'ta özeti paylaş</button>
+              <a class="action-btn primary" href="../araclar/surecini-20-dakikada-haritala.html">Sürecini 20 dakikada haritala</a>
+              <a class="action-btn" href="../surec-analizi.html">Derin süreç analizi talep et</a>
+            </div>
+            <p class="share-feedback" id="shareFeedback" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+
+        <section class="method-card" aria-labelledby="methodTitle">
+          <h2 id="methodTitle">Hesaplama yöntemi ve sınırlar</h2>
+          <p>Günlük manuel süre = (günlük sipariş + günlük mesaj) × işlem başına dakika ÷ 60. Yıllık süre, günlük sürenin 300 operasyon günüyle çarpılmasıyla; iş günü karşılığı ise yıllık sürenin 8 saate bölünmesiyle hesaplanır.</p>
+          <p>Yıllık ekip maliyeti, yuvarlanmış yıllık saat değerinin girdiğiniz saatlik ekip maliyetiyle çarpımıdır. Aynı sipariş veya mesaj birden fazla kanalda sayılıyorsa sonuç olduğundan yüksek çıkabilir; girdileri mükerrer sayımı önleyecek şekilde belirleyin.</p>
+        </section>
+        <p class="calc-disclaimer">Bu araç operasyonel farkındalık için yaklaşık senaryo üretir. Verimlilik, personel ihtiyacı veya parasal tasarruf taahhüdü olarak yorumlanmamalıdır. Hesaplama sunucuya gönderilmez ve tarayıcıda saklanmaz.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var operatingDays = 300;
+      var hoursPerWorkday = 8;
+      var numberFormat = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
+      var decimalFormat = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      var moneyFormat = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
+
+      var els = {
+        dailyOrders: document.getElementById('dailyOrders'),
+        dailyOrdersVal: document.getElementById('dailyOrdersVal'),
+        dailyMsgs: document.getElementById('dailyMsgs'),
+        dailyMsgsVal: document.getElementById('dailyMsgsVal'),
+        minsPerTask: document.getElementById('minsPerTask'),
+        minsPerTaskVal: document.getElementById('minsPerTaskVal'),
+        hourlyCost: document.getElementById('hourlyCost'),
+        hourlyCostError: document.getElementById('hourlyCostError'),
+        yearlyHours: document.getElementById('yearlyHours'),
+        workDays: document.getElementById('workDays'),
+        dailyHours: document.getElementById('dailyHours'),
+        yearlyCost: document.getElementById('yearlyCost'),
+        waShareBtn: document.getElementById('waShareBtn'),
+        shareFeedback: document.getElementById('shareFeedback')
+      };
+
+      function formatMoney(value) {
+        return moneyFormat.format(value) + ' TL';
+      }
+
+      function calculate(orders, messages, minutes, hourlyRate) {
+        var dailyHours = ((orders + messages) * minutes) / 60;
+        var annualHours = Math.round(dailyHours * operatingDays);
+        var workDays = Math.round(annualHours / hoursPerWorkday);
+        var annualCost = annualHours * hourlyRate;
+        return {
+          dailyHours: dailyHours,
+          annualHours: annualHours,
+          workDays: workDays,
+          annualCost: annualCost
+        };
+      }
+
+      function setInvalidRate(isInvalid) {
+        els.hourlyCost.setAttribute('aria-invalid', String(isInvalid));
+        els.hourlyCostError.classList.toggle('visible', isInvalid);
+      }
+
+      function update() {
+        var orders = Number(els.dailyOrders.value);
+        var messages = Number(els.dailyMsgs.value);
+        var minutes = Number(els.minsPerTask.value);
+        var rawRate = els.hourlyCost.value.trim();
+        var hourlyRate = rawRate === '' ? NaN : Number(rawRate);
+        var rateIsValid = rawRate !== '' && Number.isFinite(hourlyRate) && els.hourlyCost.checkValidity();
+
+        els.dailyOrdersVal.textContent = numberFormat.format(orders) + ' sipariş/gün';
+        els.dailyMsgsVal.textContent = numberFormat.format(messages) + ' mesaj/gün';
+        els.minsPerTaskVal.textContent = decimalFormat.format(minutes) + ' dk';
+        els.shareFeedback.textContent = '';
+        setInvalidRate(!rateIsValid);
+
+        if (!rateIsValid) {
+          els.yearlyHours.textContent = '—';
+          els.workDays.textContent = '—';
+          els.dailyHours.textContent = '—';
+          els.yearlyCost.textContent = '—';
+          els.waShareBtn.disabled = true;
+          els.waShareBtn.setAttribute('aria-disabled', 'true');
+          els.waShareBtn.removeAttribute('data-share-url');
+          return null;
+        }
+
+        var result = calculate(orders, messages, minutes, hourlyRate);
+        els.yearlyHours.textContent = numberFormat.format(result.annualHours) + ' SAAT';
+        els.workDays.textContent = numberFormat.format(result.workDays) + ' iş günü';
+        els.dailyHours.textContent = decimalFormat.format(result.dailyHours) + ' saat / gün';
+        els.yearlyCost.textContent = formatMoney(result.annualCost);
+        els.waShareBtn.disabled = false;
+        els.waShareBtn.removeAttribute('aria-disabled');
+
+        var message = [
+          'E-Ticaret Manuel Operasyon Hesaplaması',
+          'Yılda tahmini manuel süre: ' + numberFormat.format(result.annualHours) + ' saat (' + numberFormat.format(result.workDays) + ' iş günü)',
+          'Günlük manuel iş yükü: ' + decimalFormat.format(result.dailyHours) + ' saat',
+          'Yıllık tahmini ekip maliyeti: ' + formatMoney(result.annualCost),
+          'Varsayımlar: 300 operasyon günü, 8 saatlik iş günü.',
+          'Not: Bu sonuç girilen varsayımlara dayalı bir simülasyondur; gerçekleşmiş tasarruf veya garanti değildir.',
+          'Hesaplayıcı: https://synapseautomate.github.io/araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html'
+        ].join('\n');
+        els.waShareBtn.setAttribute('data-share-url', 'https://wa.me/?text=' + encodeURIComponent(message));
+        return result;
+      }
+
+      [els.dailyOrders, els.dailyMsgs, els.minsPerTask, els.hourlyCost].forEach(function (element) {
+        element.addEventListener('input', update);
+        element.addEventListener('change', update);
+      });
+
+      els.waShareBtn.addEventListener('click', function () {
+        var url = els.waShareBtn.getAttribute('data-share-url');
+        if (!url || els.waShareBtn.disabled) return;
+        var popup = window.open(url, '_blank');
+        if (popup) {
+          popup.opener = null;
+        } else {
+          els.shareFeedback.textContent = 'Paylaşım penceresi engellendi. Tarayıcı açılır pencere iznini etkinleştirip tekrar deneyin.';
+        }
+      });
+
+      update();
+    })();
+  </script>
+  <script defer src="../assets/app-v33.js"></script>
+  <script data-synapse-measurement="v1" src="/assets/js/synapse-measurement-v1.js" defer></script>
+</body>
+</html>
