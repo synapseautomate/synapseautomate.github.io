@@ -16,6 +16,7 @@ const paths = [
   "/kampanyalar/gorunmeyen-bekleme.html",
   "/teklif/ev-hizmetleri-surec-analizi.html",
   "/araclar/klinik-kayip-hasta-hesaplayici.html",
+  "/araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html",
   "/404.html"
 ];
 const sizes = [{width: 360,height: 740}, {width: 390,height: 844}];
@@ -55,6 +56,42 @@ try {
             issues.push(path+": default calculation mismatch "+JSON.stringify({initial,year}));
           if(fields.daily!=="25" || fields.delay!=="0.42" || fields.ticket!=="18000" || fields.close!=="20")
             issues.push(path+": calculator default controls mismatch "+JSON.stringify(fields));
+          const logo=await page.locator("header .brand img").evaluate(img=>({alt:img.alt,loaded:img.complete&&img.naturalWidth>0}));
+          if(logo.alt!=="Synapse Automate" || !logo.loaded) issues.push(path+": official header logo did not load "+JSON.stringify(logo));
+        }
+        if(path === "/araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html") {
+          const initial = await page.evaluate(() => ({
+            yearlyHours: document.querySelector("#yearlyHours")?.textContent?.trim(),
+            workDays: document.querySelector("#workDays")?.textContent?.trim(),
+            dailyHours: document.querySelector("#dailyHours")?.textContent?.trim(),
+            yearlyCost: document.querySelector("#yearlyCost")?.textContent?.trim(),
+            orders: document.querySelector("#dailyOrders")?.value,
+            messages: document.querySelector("#dailyMsgs")?.value,
+            minutes: document.querySelector("#minsPerTask")?.value,
+            rate: document.querySelector("#hourlyCost")?.value,
+            shareUrl: document.querySelector("#waShareBtn")?.getAttribute("data-share-url")
+          }));
+          if(initial.yearlyHours!=="1.050 SAAT" || initial.workDays!=="131 iş günü" || initial.dailyHours!=="3,5 saat / gün" || initial.yearlyCost!=="367.500 TL")
+            issues.push(path+": default calculation mismatch "+JSON.stringify(initial));
+          if(initial.orders!=="60" || initial.messages!=="45" || initial.minutes!=="2" || initial.rate!=="350")
+            issues.push(path+": default inputs mismatch "+JSON.stringify(initial));
+          if(!initial.shareUrl || !decodeURIComponent(initial.shareUrl).includes("1.050 saat"))
+            issues.push(path+": WhatsApp summary URL missing or incorrect");
+          await page.locator("#dailyOrders").evaluate(el => { el.value="100"; el.dispatchEvent(new Event("input",{bubbles:true})); });
+          const changedHours=await page.locator("#yearlyHours").textContent();
+          if(changedHours?.trim()!=="1.450 SAAT") issues.push(path+": slider update mismatch "+changedHours);
+          await page.locator("#hourlyCost").fill("400");
+          const changedCost=await page.locator("#yearlyCost").textContent();
+          if(changedCost?.trim()!=="580.000 TL") issues.push(path+": hourly cost update mismatch "+changedCost);
+          await page.locator("#hourlyCost").fill("");
+          const invalid=await page.evaluate(() => ({
+            output:document.querySelector("#yearlyCost")?.textContent?.trim(),
+            ariaInvalid:document.querySelector("#hourlyCost")?.getAttribute("aria-invalid"),
+            shareDisabled:document.querySelector("#waShareBtn")?.disabled,
+            errorVisible:document.querySelector("#hourlyCostError")?.classList.contains("visible")
+          }));
+          if(invalid.output!=="—" || invalid.ariaInvalid!=="true" || !invalid.shareDisabled || !invalid.errorVisible)
+            issues.push(path+": invalid hourly cost was not safely blocked "+JSON.stringify(invalid));
           const logo=await page.locator("header .brand img").evaluate(img=>({alt:img.alt,loaded:img.complete&&img.naturalWidth>0}));
           if(logo.alt!=="Synapse Automate" || !logo.loaded) issues.push(path+": official header logo did not load "+JSON.stringify(logo));
         }
