@@ -17,6 +17,7 @@ const paths = [
   "/teklif/ev-hizmetleri-surec-analizi.html",
   "/araclar/klinik-kayip-hasta-hesaplayici.html",
   "/araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html",
+  "/araclar/ai-otomasyon-hazirlik-skoru.html",
   "/404.html"
 ];
 const sizes = [{width: 360,height: 740}, {width: 390,height: 844}];
@@ -94,6 +95,68 @@ try {
             issues.push(path+": invalid hourly cost was not safely blocked "+JSON.stringify(invalid));
           const logo=await page.locator("header .brand img").evaluate(img=>({alt:img.alt,loaded:img.complete&&img.naturalWidth>0}));
           if(logo.alt!=="Synapse Automate" || !logo.loaded) issues.push(path+": official header logo did not load "+JSON.stringify(logo));
+        }
+        if(path === "/araclar/ai-otomasyon-hazirlik-skoru.html") {
+          const logo=await page.locator("header .brand img").evaluate(img=>({alt:img.alt,loaded:img.complete&&img.naturalWidth>0}));
+          if(logo.alt!=="Synapse Automate" || !logo.loaded)
+            issues.push(path+": official header logo did not load "+JSON.stringify(logo));
+          if(!(await page.locator("#nextBtn").isDisabled()))
+            issues.push(path+": next button must be disabled before an answer");
+          if(await page.locator("#optionsWrap .opt-btn").count()!==3)
+            issues.push(path+": first question must expose exactly three answer options");
+          await page.locator("#optionsWrap .opt-btn").first().click();
+          if(await page.locator("#optionsWrap .opt-btn[aria-pressed='true']").count()!==1)
+            issues.push(path+": selected answer state is not exposed accessibly");
+          await page.locator("#nextBtn").click();
+          if((await page.locator("#stepText").textContent())?.trim()!=="Soru 2 / 6")
+            issues.push(path+": next navigation did not advance to question 2");
+          await page.locator("#prevBtn").click();
+          if((await page.locator("#stepText").textContent())?.trim()!=="Soru 1 / 6" || await page.locator("#optionsWrap .opt-btn[aria-pressed='true']").count()!==1)
+            issues.push(path+": previous navigation did not preserve the selected answer");
+          await page.locator("#nextBtn").click();
+          for(let i=1;i<6;i++){
+            if(await page.locator("#optionsWrap .opt-btn").count()!==3)
+              issues.push(path+": question "+(i+1)+" does not have three options");
+            await page.locator("#optionsWrap .opt-btn").first().click();
+            await page.locator("#nextBtn").click();
+          }
+          const high=await page.evaluate(()=>({
+            score:document.querySelector("#scoreNum")?.textContent?.trim(),
+            tier:document.querySelector("#tierBadge")?.textContent?.trim(),
+            data:document.querySelector("#subData")?.textContent?.trim(),
+            speed:document.querySelector("#subSpeed")?.textContent?.trim(),
+            gov:document.querySelector("#subGov")?.textContent?.trim(),
+            quizHidden:document.querySelector("#quizSection")?.classList.contains("hidden"),
+            resultVisible:!document.querySelector("#resultSection")?.classList.contains("hidden")
+          }));
+          if(high.score!=="100" || high.tier!=="OTOMASYONA HAZIR" || high.data!=="%100" || high.speed!=="%100" || high.gov!=="%100" || !high.quizHidden || !high.resultVisible)
+            issues.push(path+": maximum score / category / tier result mismatch "+JSON.stringify(high));
+          const popupPromise=page.waitForEvent("popup");
+          await page.locator("#waShareBtn").click();
+          const popup=await popupPromise;
+          if(!popup.url().startsWith("https://wa.me/") || !popup.url().includes("text="))
+            issues.push(path+": WhatsApp share did not create an encoded share URL "+popup.url());
+          await popup.close();
+          await page.locator("#restartBtn").click();
+          if((await page.locator("#stepText").textContent())?.trim()!=="Soru 1 / 6" || !(await page.locator("#nextBtn").isDisabled()) || !(await page.locator("#resultSection").isHidden()))
+            issues.push(path+": restart did not reset quiz state");
+          for(let i=0;i<6;i++){
+            await page.locator("#optionsWrap .opt-btn").nth(1).click();
+            await page.locator("#nextBtn").click();
+          }
+          const mid=await page.locator("#scoreNum").textContent();
+          const midTier=await page.locator("#tierBadge").textContent();
+          if(mid?.trim()!=="57" || midTier?.trim()!=="ÖNCE SÜRECİ DÜZELT")
+            issues.push(path+": middle score tier mismatch "+JSON.stringify({mid,midTier}));
+          await page.locator("#restartBtn").click();
+          for(let i=0;i<6;i++){
+            await page.locator("#optionsWrap .opt-btn").last().click();
+            await page.locator("#nextBtn").click();
+          }
+          const low=await page.locator("#scoreNum").textContent();
+          const lowTier=await page.locator("#tierBadge").textContent();
+          if(low?.trim()!=="16" || lowTier?.trim()!=="YÜKSEK SIZINTI RİSKİ")
+            issues.push(path+": minimum score tier mismatch "+JSON.stringify({low,lowTier}));
         }
         if(path === "/404.html") {
           const logo=await page.locator("img.brand-logo").evaluate(img=>({alt:img.alt,loaded:img.complete&&img.naturalWidth>0}));
