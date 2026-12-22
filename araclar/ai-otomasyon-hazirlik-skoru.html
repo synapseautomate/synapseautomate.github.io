@@ -241,7 +241,7 @@
             answers[index] = optionIndex;
             renderQuestion(false);
             const selected = elements.optionsWrap.querySelector('.opt-btn.selected');
-            if (selected) selected.focus();
+            if (selected) selected.focus({ preventScroll: true });
           });
 
           text.textContent = option.text;
@@ -256,7 +256,7 @@
         elements.nextBtn.disabled = answers[index] === null;
         elements.nextBtn.textContent = index === questions.length - 1 ? 'Skorumu Hesapla →' : 'Devam Et →';
 
-        if (focusHeading) elements.qTitle.focus();
+        if (focusHeading) { window.scrollTo({ top: 0, behavior: "auto" }); elements.qTitle.focus({ preventScroll: true }); }
       }
 
       function calculateResult() {
@@ -331,8 +331,8 @@
         elements.quizSection.classList.add('hidden');
         elements.resultSection.classList.remove('hidden');
         elements.shareFeedback.textContent = '';
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        elements.resultCard.focus();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        elements.resultCard.focus({ preventScroll: true });
         return lastResult;
       }
 
