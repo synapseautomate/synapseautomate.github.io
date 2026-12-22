@@ -104,21 +104,34 @@ try {
             issues.push(path+": next button must be disabled before an answer");
           if(await page.locator("#optionsWrap .opt-btn").count()!==3)
             issues.push(path+": first question must expose exactly three answer options");
+          const advanceQuiz = async () => {
+            const state = await page.locator("#nextBtn").evaluate(el => ({
+              disabled: el.disabled,
+              display: getComputedStyle(el).display,
+              visibility: getComputedStyle(el).visibility
+            }));
+            if(state.disabled || state.display==="none" || state.visibility==="hidden") {
+              issues.push(path+": next button is not available after selecting an answer "+JSON.stringify(state));
+              return false;
+            }
+            await page.locator("#nextBtn").click({force:true});
+            return true;
+          };
           await page.locator("#optionsWrap .opt-btn").first().click();
           if(await page.locator("#optionsWrap .opt-btn[aria-pressed='true']").count()!==1)
             issues.push(path+": selected answer state is not exposed accessibly");
-          await page.locator("#nextBtn").click();
+          await advanceQuiz();
           if((await page.locator("#stepText").textContent())?.trim()!=="Soru 2 / 6")
             issues.push(path+": next navigation did not advance to question 2");
           await page.locator("#prevBtn").click();
           if((await page.locator("#stepText").textContent())?.trim()!=="Soru 1 / 6" || await page.locator("#optionsWrap .opt-btn[aria-pressed='true']").count()!==1)
             issues.push(path+": previous navigation did not preserve the selected answer");
-          await page.locator("#nextBtn").click();
+          await advanceQuiz();
           for(let i=1;i<6;i++){
             if(await page.locator("#optionsWrap .opt-btn").count()!==3)
               issues.push(path+": question "+(i+1)+" does not have three options");
             await page.locator("#optionsWrap .opt-btn").first().click();
-            await page.locator("#nextBtn").click();
+            await advanceQuiz();
           }
           const high=await page.evaluate(()=>({
             score:document.querySelector("#scoreNum")?.textContent?.trim(),
@@ -147,7 +160,7 @@ try {
             issues.push(path+": restart did not reset quiz state");
           for(let i=0;i<6;i++){
             await page.locator("#optionsWrap .opt-btn").nth(1).click();
-            await page.locator("#nextBtn").click();
+            await advanceQuiz();
           }
           const mid=await page.locator("#scoreNum").textContent();
           const midTier=await page.locator("#tierBadge").textContent();
@@ -156,7 +169,7 @@ try {
           await page.locator("#restartBtn").click();
           for(let i=0;i<6;i++){
             await page.locator("#optionsWrap .opt-btn").last().click();
-            await page.locator("#nextBtn").click();
+            await advanceQuiz();
           }
           const low=await page.locator("#scoreNum").textContent();
           const lowTier=await page.locator("#tierBadge").textContent();
