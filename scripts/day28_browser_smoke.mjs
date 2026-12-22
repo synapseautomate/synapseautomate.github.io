@@ -96,7 +96,7 @@ try {
           const logo=await page.locator("header .brand img").evaluate(img=>({alt:img.alt,loaded:img.complete&&img.naturalWidth>0}));
           if(logo.alt!=="Synapse Automate" || !logo.loaded) issues.push(path+": official header logo did not load "+JSON.stringify(logo));
         }
-        if(path === "/araclar/ai-otomasyon-hazirlik-skoru.html") {
+        if(path === "/araclar/ai-otomasyon-hazirlik-skoru.html" && viewport.width===390) {
           const logo=await page.locator("header .brand img").evaluate(img=>({alt:img.alt,loaded:img.complete&&img.naturalWidth>0}));
           if(logo.alt!=="Synapse Automate" || !logo.loaded)
             issues.push(path+": official header logo did not load "+JSON.stringify(logo));
@@ -131,12 +131,17 @@ try {
           }));
           if(high.score!=="100" || high.tier!=="OTOMASYONA HAZIR" || high.data!=="%100" || high.speed!=="%100" || high.gov!=="%100" || !high.quizHidden || !high.resultVisible)
             issues.push(path+": maximum score / category / tier result mismatch "+JSON.stringify(high));
-          const popupPromise=page.waitForEvent("popup");
+          await page.evaluate(() => {
+            window.__synapseTestShareUrl = "";
+            window.open = function(url) {
+              window.__synapseTestShareUrl = String(url);
+              return { opener: null };
+            };
+          });
           await page.locator("#waShareBtn").click();
-          const popup=await popupPromise;
-          if(!popup.url().startsWith("https://wa.me/") || !popup.url().includes("text="))
-            issues.push(path+": WhatsApp share did not create an encoded share URL "+popup.url());
-          await popup.close();
+          const shareUrl=await page.evaluate(() => window.__synapseTestShareUrl);
+          if(!shareUrl.startsWith("https://wa.me/") || !shareUrl.includes("text=") || !decodeURIComponent(shareUrl).includes("100 / 100"))
+            issues.push(path+": WhatsApp click did not generate the encoded result summary "+shareUrl);
           await page.locator("#restartBtn").click();
           if((await page.locator("#stepText").textContent())?.trim()!=="Soru 1 / 6" || !(await page.locator("#nextBtn").isDisabled()) || !(await page.locator("#resultSection").isHidden()))
             issues.push(path+": restart did not reset quiz state");
