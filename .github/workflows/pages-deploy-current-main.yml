@@ -89,6 +89,13 @@ jobs:
           test -f _site/kaynaklar.html
           test -f _site/araclar/klinik-kayip-hasta-hesaplayici.html
           test -f _site/araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html
+          test -f _site/araclar/ai-otomasyon-hazirlik-skoru.html
+          grep -q 'https://synapseautomate.github.io/araclar/ai-otomasyon-hazirlik-skoru.html' _site/araclar/ai-otomasyon-hazirlik-skoru.html
+          grep -q 'src="../assets/brand/synapse-logo-clean.png"' _site/araclar/ai-otomasyon-hazirlik-skoru.html
+          grep -q 'id="optionsWrap"' _site/araclar/ai-otomasyon-hazirlik-skoru.html
+          grep -q 'function calculateResult()' _site/araclar/ai-otomasyon-hazirlik-skoru.html
+          grep -q 'ai-otomasyon-hazirlik-skoru.html' _site/kaynaklar.html
+          grep -q 'https://synapseautomate.github.io/araclar/ai-otomasyon-hazirlik-skoru.html' _site/sitemap.xml
           grep -q 'https://synapseautomate.github.io/araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html' _site/araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html
           grep -q 'src="../assets/brand/synapse-logo-clean.png"' _site/araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html
           grep -q 'id="yearlyHours"' _site/araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html
@@ -226,7 +233,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for route in / /araclar/klinik-kayip-hasta-hesaplayici.html /araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html /404.html /cozumler/siparis-stok-csv-kontrolu.html /teklif/e-ticaret-surec-analizi.html /surec-analizi.html /iletisim.html /kanit/stok-farki-baglam-kontrolu.html /kaynaklar.html /hizmetler.html /cozumler/satis-talep-teklif-takibi.html /cozumler/roofing-ev-hizmetleri.html /kampanyalar/gorunmeyen-bekleme.html /sitemap.xml; do
+          for route in / /araclar/klinik-kayip-hasta-hesaplayici.html /araclar/eticaret-operasyon-saat-maliyet-hesaplayici.html /araclar/ai-otomasyon-hazirlik-skoru.html /404.html /cozumler/siparis-stok-csv-kontrolu.html /teklif/e-ticaret-surec-analizi.html /surec-analizi.html /iletisim.html /kanit/stok-farki-baglam-kontrolu.html /kaynaklar.html /hizmetler.html /cozumler/satis-talep-teklif-takibi.html /cozumler/roofing-ev-hizmetleri.html /kampanyalar/gorunmeyen-bekleme.html /sitemap.xml; do
             ok=0
             for attempt in $(seq 1 12); do
               if curl --fail --silent --show-error --max-time 15 "https://synapseautomate.github.io$route" > /tmp/synapse-live-page.html; then
@@ -251,6 +258,12 @@ jobs:
           grep -q 'src="../assets/brand/synapse-logo-clean.png"' /tmp/synapse-live-ecommerce-calculator.html
           curl --fail --silent --show-error --max-time 15 -o /dev/null "https://synapseautomate.github.io/assets/brand/synapse-logo-clean.png"
           echo "Live e-commerce calculator and logo PASS"
+          curl --fail --silent --show-error --max-time 15 "https://synapseautomate.github.io/araclar/ai-otomasyon-hazirlik-skoru.html" > /tmp/synapse-live-ai-readiness.html
+          grep -q '2 Dakikalık AI Otomasyon Hazırlık Skoru' /tmp/synapse-live-ai-readiness.html
+          grep -q 'id="optionsWrap"' /tmp/synapse-live-ai-readiness.html
+          grep -q 'id="scoreNum"' /tmp/synapse-live-ai-readiness.html
+          grep -q 'src="../assets/brand/synapse-logo-clean.png"' /tmp/synapse-live-ai-readiness.html
+          echo "Live AI readiness quiz and logo PASS"
           curl --fail --silent --show-error --max-time 15 "https://synapseautomate.github.io/404.html" > /tmp/synapse-live-404.html
           grep -q 'src="/assets/brand/synapse-logo-clean.png"' /tmp/synapse-live-404.html
           ! grep -q 'class="mark"' /tmp/synapse-live-404.html
