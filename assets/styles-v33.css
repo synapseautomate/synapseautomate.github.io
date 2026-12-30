@@ -22,7 +22,7 @@ button,input,textarea,select{font:inherit}
 .site-header{position:sticky;top:0;z-index:1000;background:rgba(6,17,31,.78);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
 .nav{height:82px;display:flex;align-items:center;justify-content:space-between;gap:28px}
 .brand{display:flex;align-items:center;text-decoration:none;min-width:200px}
-.brand img{height:44px;width:auto;filter:drop-shadow(0 0 12px rgba(0,180,216,.22))}
+.brand img{display:block;height:44px;width:auto;max-width:100%;object-fit:contain;object-position:center;background:transparent;filter:none!important;-webkit-filter:none!important;box-shadow:none!important;image-rendering:auto}
 .nav-links{display:flex;align-items:center;gap:24px}
 .nav-links a{font-size:.93rem;color:#c8d9e5;text-decoration:none;font-weight:650;letter-spacing:.01em}
 .nav-links a:hover,.nav-links a[aria-current="page"]{color:#fff}
@@ -189,3 +189,6 @@ textarea{min-height:130px;resize:vertical}
 
 /* Compact desktop nav for expanded service catalog */
 @media(min-width:981px){.nav-links{gap:14px}.nav-links a{font-size:.85rem}}
+
+/* BRAND_RENDERING_NORMALIZATION_V1: no glow, no crop, stable intrinsic ratio */
+img[src*="synapse-logo-clean.png"]{display:block;max-width:100%;height:auto;object-fit:contain;object-position:center;background:transparent;filter:none!important;-webkit-filter:none!important;box-shadow:none!important;image-rendering:auto}
